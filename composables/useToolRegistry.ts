@@ -119,7 +119,6 @@ const runningTools = reactive(new Set<string>())
 
 // ── Composable ────────────────────────────────────────────────────────────────
 export function useToolRegistry() {
-  const tools = computed(() => TOOLS)
 
   const currentTool = computed(() => TOOLS.find(t => t.id === activeTool.value) ?? null)
 
@@ -145,5 +144,5 @@ export function useToolRegistry() {
     else runningTools.delete(id)
   }
 
-  return { tools, currentTool, byCategory, activeTool, runningTools, setActiveTool, setToolRunning }
+  return { currentTool, byCategory, activeTool, runningTools, setActiveTool, setToolRunning }
 }

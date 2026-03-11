@@ -1,32 +1,12 @@
 <template>
   <div class="flex flex-col gap-5">
-    <div class="flex items-center gap-3">
-      <button
-        class="inline-flex items-center px-3.5 py-1.5 rounded-tool text-xs font-semibold border cursor-pointer transition-all whitespace-nowrap"
-        :class="
-          enabled
-            ? 'bg-red-900/60 border-red-500/40 text-red-300 hover:bg-red-800/80 hover:border-red-500/60'
-            : 'bg-blue-600/85 border-sky-400/50 text-sky-100 shadow-[0_0_10px_rgba(56,189,248,0.15)] hover:bg-blue-600 hover:border-sky-400/80 hover:shadow-[0_0_16px_rgba(56,189,248,0.25)]'
-        "
-        @click="toggle"
-      >
-        {{ enabled ? 'Stop Inspecting' : 'Start Inspecting' }}
-      </button>
-      <div
-        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide border"
-        :class="
-          enabled
-            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-400'
-            : 'bg-slate-500/10 border-slate-500/25 text-bp-muted'
-        "
-      >
-        <span
-          class="w-1.5 h-1.5 rounded-full bg-current"
-          :class="enabled ? 'animate-pulse' : ''"
-        />
-        <span>{{ enabled ? 'Inspecting' : 'Inactive' }}</span>
-      </div>
-    </div>
+    <ToolToggle
+      :active="enabled"
+      enable-label="Start Inspecting"
+      disable-label="Stop Inspecting"
+      active-label="Inspecting"
+      @toggle="toggle"
+    />
 
     <div class="bp-sep" />
 
@@ -34,24 +14,9 @@
       v-if="!enabled"
       class="flex items-center gap-3.5 px-4 py-4 rounded-panel border border-dashed border-bp-border text-xs text-bp-muted leading-relaxed"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        class="w-7 h-7 shrink-0 opacity-45"
-      >
-        <circle
-          cx="11"
-          cy="11"
-          r="8"
-        />
-        <line
-          x1="21"
-          y1="21"
-          x2="16.65"
-          y2="16.65"
-        />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-7 h-7 shrink-0 opacity-45">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
       </svg>
       <p>Hover over any element on the page to inspect its Tailwind classes.</p>
     </div>
@@ -73,10 +38,7 @@
           :key="item.label"
           class="flex items-center gap-1.5 text-[11px] text-bp-muted"
         >
-          <span
-            class="w-2.5 h-2.5 rounded-sm shrink-0"
-            :style="{ background: item.color }"
-          />
+          <span class="w-2.5 h-2.5 rounded-sm shrink-0" :style="{ background: item.color }" />
           <span>{{ item.label }}</span>
         </div>
       </div>
@@ -87,8 +49,11 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
+  import { useContentBridge } from '../../composables/useContentBridge'
+  import ToolToggle from '../ToolToggle.vue'
 
   const { setToolRunning } = useToolRegistry()
+  const { sendToContent } = useContentBridge()
   const enabled = ref(false)
 
   const LEGEND = [
@@ -101,12 +66,6 @@
     { label: 'Effects / FX', color: '#94a3b8' },
     { label: 'Variant (hover/md/dark)', color: '#e2e8f0' }
   ]
-
-  async function sendToContent(message: Record<string, unknown>) {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-    if (!tab?.id) return
-    await chrome.tabs.sendMessage(tab.id, message)
-  }
 
   async function toggle() {
     enabled.value = !enabled.value

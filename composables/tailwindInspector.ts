@@ -223,7 +223,7 @@ export class TailwindInspectorController {
   enable() {
     this.active = true
     document.addEventListener('mousemove', this.boundMove, { capture: true, passive: true })
-    document.addEventListener('mouseleave', this.boundLeave, { capture: true })
+    document.addEventListener('mouseleave', this.boundLeave, { capture: true, passive: true })
     document.documentElement.style.cursor = 'crosshair'
   }
 

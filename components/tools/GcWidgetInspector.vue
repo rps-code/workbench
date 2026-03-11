@@ -1,32 +1,11 @@
 <template>
   <div class="flex flex-col gap-5 h-full">
-    <div class="flex items-center gap-3">
-      <button
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-tool text-xs font-semibold border cursor-pointer transition-all whitespace-nowrap"
-        :class="
-          overlayActive
-            ? 'bg-red-900/60 border-red-500/40 text-red-300 hover:bg-red-800/80 hover:border-red-500/60'
-            : 'bg-blue-600/85 border-sky-400/50 text-sky-100 shadow-[0_0_10px_rgba(56,189,248,0.15)] hover:bg-blue-600 hover:border-sky-400/80 hover:shadow-[0_0_16px_rgba(56,189,248,0.25)]'
-        "
-        @click="toggleOverlay"
-      >
-        {{ overlayActive ? 'Disable Overlays' : 'Enable Overlays' }}
-      </button>
-      <div
-        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide border"
-        :class="
-          overlayActive
-            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-400'
-            : 'bg-slate-500/10 border-slate-500/25 text-bp-muted'
-        "
-      >
-        <span
-          class="w-1.5 h-1.5 rounded-full bg-current"
-          :class="overlayActive ? 'animate-pulse' : ''"
-        />
-        <span>{{ overlayActive ? 'Active' : 'Inactive' }}</span>
-      </div>
-    </div>
+    <ToolToggle
+      :active="overlayActive"
+      enable-label="Enable Overlays"
+      disable-label="Disable Overlays"
+      @toggle="toggleOverlay"
+    />
 
     <div class="bp-sep" />
 
@@ -61,20 +40,8 @@
       v-if="!scanned"
       class="flex items-center gap-3.5 px-4 py-4 rounded-panel border border-dashed border-bp-border text-xs text-bp-muted leading-relaxed"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        class="w-6 h-6 shrink-0 opacity-40"
-      >
-        <rect
-          x="3"
-          y="3"
-          width="18"
-          height="18"
-          rx="2"
-        />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6 shrink-0 opacity-40">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
         <path d="M3 9h18M9 21V9" />
       </svg>
       <p>
@@ -86,30 +53,10 @@
       v-else-if="containerError"
       class="flex items-center gap-3.5 px-4 py-4 rounded-panel border border-dashed border-red-500/30 bg-red-500/5 text-xs text-red-400/80 leading-relaxed"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        class="w-6 h-6 shrink-0 opacity-60"
-      >
-        <circle
-          cx="12"
-          cy="12"
-          r="10"
-        />
-        <line
-          x1="12"
-          y1="8"
-          x2="12"
-          y2="12"
-        />
-        <line
-          x1="12"
-          y1="16"
-          x2="12.01"
-          y2="16"
-        />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6 shrink-0 opacity-60">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <p>
         No <code class="font-mono text-red-300">@container/page</code> element found on this page. This tool is designed for Gamechanger pages.
@@ -152,10 +99,7 @@
               {{ w.rect.w }}×{{ w.rect.h }}
             </span>
             <span class="font-mono text-[9px] text-bp-dim whitespace-nowrap">
-              {{ w.tag }}<span
-                v-if="w.id"
-                class="text-bp-muted"
-              >#{{ w.id }}</span>
+              {{ w.tag }}<span v-if="w.id" class="text-bp-muted">#{{ w.id }}</span>
             </span>
           </div>
         </div>
@@ -168,12 +112,7 @@
               :key="k"
               class="flex gap-2 text-[10px] font-mono"
             >
-              <span
-                class="shrink-0"
-                :class="k.startsWith('data-') ? 'text-amber-400/80' : 'text-violet-400/80'"
-              >
-                {{ k }}:
-              </span>
+              <span class="shrink-0" :class="k.startsWith('data-') ? 'text-amber-400/80' : 'text-violet-400/80'">{{ k }}:</span>
               <span class="text-bp-muted truncate">{{ truncate(String(v), 60) }}</span>
             </div>
           </div>
@@ -191,10 +130,7 @@
               <span class="text-violet-400/80 shrink-0">{{ k }}:</span>
               <span class="text-bp-muted truncate">{{ truncate(serialize(v), 55) }}</span>
             </div>
-            <div
-              v-if="Object.keys(w.vue.props).length > 8"
-              class="text-[9px] text-bp-dim mt-0.5"
-            >
+            <div v-if="Object.keys(w.vue.props).length > 8" class="text-[9px] text-bp-dim mt-0.5">
               +{{ Object.keys(w.vue.props).length - 8 }} more…
             </div>
           </div>
@@ -229,6 +165,8 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
+  import { useContentBridge } from '../../composables/useContentBridge'
+  import ToolToggle from '../ToolToggle.vue'
 
   interface VueInfo {
     name: string | null
@@ -247,17 +185,12 @@
   }
 
   const { setToolRunning } = useToolRegistry()
+  const { sendToContent } = useContentBridge()
   const overlayActive = ref(false)
   const scanning = ref(false)
   const scanned = ref(false)
   const containerError = ref(false)
   const widgets = ref<WidgetItem[]>([])
-
-  async function sendToContent(message: Record<string, unknown>) {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-    if (!tab?.id) return
-    await chrome.tabs.sendMessage(tab.id, message)
-  }
 
   async function toggleOverlay() {
     overlayActive.value = !overlayActive.value
@@ -340,8 +273,7 @@
     if (v === undefined) return 'undefined'
     if (typeof v !== 'object') return String(v)
     try {
-      const s = JSON.stringify(v)
-      return s ?? '(complex)'
+      return JSON.stringify(v) ?? '(complex)'
     } catch {
       return '(not serializable)'
     }
