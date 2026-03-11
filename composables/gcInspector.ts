@@ -1,6 +1,15 @@
 type WidgetEntry = {
   el: HTMLElement
   overlay: HTMLElement
+  dimEl: HTMLElement
+}
+
+const COLORS = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa', '#c084fc', '#67e8f9', '#7dd3fc', '#93c5fd']
+
+function widgetColor(wt: string): string {
+  let h = 0
+  for (let i = 0; i < wt.length; i++) h = (h * 31 + wt.charCodeAt(i)) >>> 0
+  return COLORS[h % COLORS.length]
 }
 
 export class GcInspectorController {
@@ -30,8 +39,6 @@ export class GcInspectorController {
     this.tooltip = null
   }
 
-  // ── Private ───────────────────────────────────────────────────────────────
-
   private makeTooltip(): HTMLElement {
     const el = document.createElement('div')
     el.style.cssText = [
@@ -39,16 +46,16 @@ export class GcInspectorController {
       'z-index:2147483647',
       'pointer-events:none',
       'display:none',
-      'padding:8px 10px',
-      'background:#0a1628',
-      'border:1px solid rgba(56,189,248,0.4)',
+      'padding:10px 12px',
+      'background:#07111f',
+      'border:1px solid rgba(56,189,248,0.35)',
       'border-radius:6px',
       'font-family:ui-monospace,monospace',
       'font-size:10px',
-      'line-height:1.65',
+      'line-height:1.7',
       'color:#94a3b8',
       'max-width:300px',
-      'box-shadow:0 4px 24px rgba(0,0,0,0.65)',
+      'box-shadow:0 8px 32px rgba(0,0,0,0.7)',
       'word-break:break-word',
     ].join(';')
     return el
@@ -59,89 +66,144 @@ export class GcInspectorController {
     if (!container) return
 
     for (const el of container.querySelectorAll<HTMLElement>('[widgettype]')) {
+      const wt = el.getAttribute('widgettype') || '?'
+      const color = widgetColor(wt)
+
       const overlay = document.createElement('div')
       overlay.style.cssText = [
         'position:fixed',
         'box-sizing:border-box',
         'pointer-events:auto',
-        'border:1.5px solid rgba(56,189,248,0.55)',
-        'background:rgba(37,99,235,0.06)',
-        'border-radius:3px',
+        `border:2px solid ${color}99`,
+        `background:${color}0d`,
+        'border-radius:4px',
         'z-index:2147483640',
-        'overflow:visible',
+        'overflow:hidden',
+        'display:flex',
+        'flex-direction:column',
+        'transition:border-color 0.12s,background 0.12s',
       ].join(';')
 
-      // Widget type chip label
-      const chip = document.createElement('div')
-      chip.textContent = el.getAttribute('widgettype') || '?'
-      chip.style.cssText = [
-        'position:absolute',
-        'top:-1px',
-        'left:-1px',
-        'padding:1px 7px',
-        'background:rgba(10,22,40,0.96)',
-        'border:1px solid rgba(56,189,248,0.45)',
-        'border-radius:3px 0 3px 0',
-        'color:#38bdf8',
+      // Header bar: name left, dimensions right
+      const header = document.createElement('div')
+      header.style.cssText = [
+        'display:flex',
+        'align-items:center',
+        'justify-content:space-between',
+        'gap:8px',
+        'padding:0 8px',
+        'height:22px',
+        'min-height:22px',
+        `background:${color}22`,
+        `border-bottom:1px solid ${color}55`,
+        'pointer-events:none',
+        'flex-shrink:0',
+      ].join(';')
+
+      const nameEl = document.createElement('span')
+      nameEl.textContent = wt
+      nameEl.style.cssText = [
+        `color:${color}`,
         'font-family:ui-monospace,monospace',
         'font-size:10px',
         'font-weight:700',
+        'letter-spacing:0.05em',
+        'white-space:nowrap',
+        'overflow:hidden',
+        'text-overflow:ellipsis',
+      ].join(';')
+
+      const dimEl = document.createElement('span')
+      dimEl.style.cssText = [
+        'color:rgba(148,163,184,0.6)',
+        'font-family:ui-monospace,monospace',
+        'font-size:9px',
+        'white-space:nowrap',
+        'flex-shrink:0',
+        'pointer-events:none',
+      ].join(';')
+
+      header.appendChild(nameEl)
+      header.appendChild(dimEl)
+      overlay.appendChild(header)
+
+      // Watermark label centered in body area
+      const watermark = document.createElement('div')
+      watermark.textContent = wt.toUpperCase()
+      watermark.style.cssText = [
+        'position:absolute',
+        'top:50%',
+        'left:50%',
+        'transform:translate(-50%,-50%) translateY(11px)',
+        `color:${color}22`,
+        'font-family:ui-monospace,monospace',
+        'font-size:13px',
+        'font-weight:900',
+        'letter-spacing:0.12em',
         'white-space:nowrap',
         'pointer-events:none',
-        'letter-spacing:0.04em',
+        'user-select:none',
       ].join(';')
-      overlay.appendChild(chip)
+      overlay.appendChild(watermark)
 
       overlay.addEventListener('mouseenter', () => {
-        overlay.style.background = 'rgba(37,99,235,0.14)'
-        overlay.style.borderColor = 'rgba(56,189,248,0.9)'
+        overlay.style.borderColor = color + 'cc'
+        overlay.style.background = color + '1a'
         if (this.tooltip) {
-          this.tooltip.innerHTML = this.buildTooltip(el)
+          this.tooltip.innerHTML = this.buildTooltip(el, color)
           this.tooltip.style.display = 'block'
         }
       })
       overlay.addEventListener('mousemove', (e) => {
         if (!this.tooltip) return
+        const OFFSET = 16
         const tw = this.tooltip.offsetWidth || 300
         const th = this.tooltip.offsetHeight || 120
-        this.tooltip.style.left = Math.min(e.clientX + 16, window.innerWidth - tw - 8) + 'px'
-        this.tooltip.style.top = Math.min(e.clientY + 16, window.innerHeight - th - 8) + 'px'
+        const x = e.clientX + OFFSET + tw > window.innerWidth ? e.clientX - tw - OFFSET : e.clientX + OFFSET
+        const y = e.clientY + OFFSET + th > window.innerHeight ? e.clientY - th - OFFSET : e.clientY + OFFSET
+        this.tooltip.style.left = Math.max(4, x) + 'px'
+        this.tooltip.style.top = Math.max(4, y) + 'px'
       })
       overlay.addEventListener('mouseleave', () => {
-        overlay.style.background = 'rgba(37,99,235,0.06)'
-        overlay.style.borderColor = 'rgba(56,189,248,0.55)'
+        overlay.style.borderColor = color + '99'
+        overlay.style.background = color + '0d'
         if (this.tooltip) this.tooltip.style.display = 'none'
       })
 
       document.body.appendChild(overlay)
-      this.entries.push({ el, overlay })
+      this.entries.push({ el, overlay, dimEl })
     }
   }
 
-  private buildTooltip(el: HTMLElement): string {
-    const parts: string[] = []
+  private prettyAttr(raw: string): string {
+    if (raw === '[object Object]' || raw === '[object object]') return '<em style="color:#475569">non-serialized object</em>'
+    if ((raw[0] === '{' || raw[0] === '[') && raw.length <= 500) {
+      try { return JSON.stringify(JSON.parse(raw)).slice(0, 80) } catch {}
+    }
+    return raw.length > 70 ? raw.slice(0, 70) + '…' : raw
+  }
 
+  private buildTooltip(el: HTMLElement, color: string): string {
+    const parts: string[] = []
     const wt = el.getAttribute('widgettype')
+
     if (wt) {
-      parts.push(`<div style="color:#38bdf8;font-weight:700;font-size:11px;margin-bottom:6px">${wt}</div>`)
+      parts.push(`<div style="color:${color};font-weight:700;font-size:11px;margin-bottom:7px;letter-spacing:0.05em">${wt}</div>`)
     }
 
-    // Non-class, non-widgettype attrs
     const skipped = new Set(['class', 'widgettype'])
     const extras = el.getAttributeNames().filter(a => !skipped.has(a))
-    for (const name of extras) {
-      const raw = el.getAttribute(name) || ''
-      const val = raw.length > 60 ? raw.slice(0, 60) + '…' : raw
-      const color = name.startsWith('data-') ? '#fbbf24' : '#a78bfa'
-      parts.push(`<div><span style="color:${color}">${name}:</span> ${val}</div>`)
+    if (extras.length) {
+      for (const name of extras) {
+        const raw = el.getAttribute(name) ?? ''
+        const c = name.startsWith('data-') ? '#7dd3fc' : '#a78bfa'
+        parts.push(`<div><span style="color:${c}">${name}:</span> ${this.prettyAttr(raw)}</div>`)
+      }
+      parts.push('<div style="height:1px;background:rgba(56,189,248,0.1);margin:6px 0"></div>')
     }
 
     const r = el.getBoundingClientRect()
-    parts.push(
-      `<div style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(56,189,248,0.15);color:#475569;font-size:9px">` +
-        `${el.tagName.toLowerCase()} · ${Math.round(r.width)}×${Math.round(r.height)} · scroll(${Math.round(r.x + scrollX)}, ${Math.round(r.y + scrollY)})` +
-      `</div>`,
-    )
+    parts.push(`<div style="color:#475569;font-size:9px">${el.tagName.toLowerCase()} · ${Math.round(r.width)}×${Math.round(r.height)}px · @(${Math.round(r.x + scrollX)}, ${Math.round(r.y + scrollY)})</div>`)
 
     return parts.join('')
   }
@@ -149,17 +211,18 @@ export class GcInspectorController {
   private startLoop() {
     const tick = () => {
       if (!this.active) return
-      for (const { el, overlay } of this.entries) {
+      for (const { el, overlay, dimEl } of this.entries) {
         const r = el.getBoundingClientRect()
         if (r.width === 0 && r.height === 0) {
           overlay.style.display = 'none'
           continue
         }
-        overlay.style.display = 'block'
+        overlay.style.display = 'flex'
         overlay.style.left = r.left + 'px'
         overlay.style.top = r.top + 'px'
         overlay.style.width = r.width + 'px'
         overlay.style.height = r.height + 'px'
+        dimEl.textContent = `${Math.round(r.width)}×${Math.round(r.height)}`
       }
       this.rafId = requestAnimationFrame(tick)
     }

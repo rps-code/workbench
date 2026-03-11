@@ -69,7 +69,7 @@
     inspect: 'Inspect',
     convert: 'Convert',
     misc: 'Misc',
-    gc: 'Gamechanger'
+    gc: 'GC'
   }
 
   const { byCategory, activeTool, runningTools, setActiveTool } = useToolRegistry()

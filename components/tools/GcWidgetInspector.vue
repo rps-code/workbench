@@ -336,9 +336,15 @@
   }
 
   function serialize(v: unknown): string {
-    if (v === null || v === undefined) return String(v)
-    if (typeof v === 'object') return JSON.stringify(v)
-    return String(v)
+    if (v === null) return 'null'
+    if (v === undefined) return 'undefined'
+    if (typeof v !== 'object') return String(v)
+    try {
+      const s = JSON.stringify(v)
+      return s ?? '(complex)'
+    } catch {
+      return '(not serializable)'
+    }
   }
 
   function truncate(s: string, len: number) {
