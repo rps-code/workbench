@@ -1,5 +1,0 @@
-{
-  "permissions": {
-    "allow": ["Read(//c/Users/Karl/Documents/development/**)", "Bash(npx wxt@latest init workbench --template vue-ts)", "Bash(npm install:*)", "Bash(npx prettier:*)"]
-  }
-}
