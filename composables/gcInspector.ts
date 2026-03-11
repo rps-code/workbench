@@ -56,7 +56,7 @@ export class GcInspectorController {
       'color:#94a3b8',
       'max-width:300px',
       'box-shadow:0 8px 32px rgba(0,0,0,0.7)',
-      'word-break:break-word',
+      'word-break:break-word'
     ].join(';')
     return el
   }
@@ -81,7 +81,7 @@ export class GcInspectorController {
         'overflow:hidden',
         'display:flex',
         'flex-direction:column',
-        'transition:border-color 0.12s,background 0.12s',
+        'transition:border-color 0.12s,background 0.12s'
       ].join(';')
 
       // Header bar: name left, dimensions right
@@ -94,10 +94,10 @@ export class GcInspectorController {
         'padding:0 8px',
         'height:22px',
         'min-height:22px',
-        `background:${color}22`,
+        `background:${color}85`,
         `border-bottom:1px solid ${color}55`,
         'pointer-events:none',
-        'flex-shrink:0',
+        'flex-shrink:0'
       ].join(';')
 
       const nameEl = document.createElement('span')
@@ -110,7 +110,7 @@ export class GcInspectorController {
         'letter-spacing:0.05em',
         'white-space:nowrap',
         'overflow:hidden',
-        'text-overflow:ellipsis',
+        'text-overflow:ellipsis'
       ].join(';')
 
       const dimEl = document.createElement('span')
@@ -120,7 +120,7 @@ export class GcInspectorController {
         'font-size:9px',
         'white-space:nowrap',
         'flex-shrink:0',
-        'pointer-events:none',
+        'pointer-events:none'
       ].join(';')
 
       header.appendChild(nameEl)
@@ -142,7 +142,7 @@ export class GcInspectorController {
         'letter-spacing:0.12em',
         'white-space:nowrap',
         'pointer-events:none',
-        'user-select:none',
+        'user-select:none'
       ].join(';')
       overlay.appendChild(watermark)
 
@@ -154,7 +154,7 @@ export class GcInspectorController {
           this.tooltip.style.display = 'block'
         }
       })
-      overlay.addEventListener('mousemove', (e) => {
+      overlay.addEventListener('mousemove', e => {
         if (!this.tooltip) return
         const OFFSET = 16
         const tw = this.tooltip.offsetWidth || 300
@@ -178,7 +178,9 @@ export class GcInspectorController {
   private prettyAttr(raw: string): string {
     if (raw === '[object Object]' || raw === '[object object]') return '<em style="color:#475569">non-serialized object</em>'
     if ((raw[0] === '{' || raw[0] === '[') && raw.length <= 500) {
-      try { return JSON.stringify(JSON.parse(raw)).slice(0, 80) } catch {}
+      try {
+        return JSON.stringify(JSON.parse(raw)).slice(0, 80)
+      } catch {}
     }
     return raw.length > 70 ? raw.slice(0, 70) + '…' : raw
   }
@@ -203,7 +205,9 @@ export class GcInspectorController {
     }
 
     const r = el.getBoundingClientRect()
-    parts.push(`<div style="color:#475569;font-size:9px">${el.tagName.toLowerCase()} · ${Math.round(r.width)}×${Math.round(r.height)}px · @(${Math.round(r.x + scrollX)}, ${Math.round(r.y + scrollY)})</div>`)
+    parts.push(
+      `<div style="color:#475569;font-size:9px">${el.tagName.toLowerCase()} · ${Math.round(r.width)}×${Math.round(r.height)}px · @(${Math.round(r.x + scrollX)}, ${Math.round(r.y + scrollY)})</div>`
+    )
 
     return parts.join('')
   }
