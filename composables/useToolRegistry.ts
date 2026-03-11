@@ -4,6 +4,7 @@ import type { ToolMeta } from '../types/tools'
 // ── Tool imports ─────────────────────────────────────────────────────────────
 // To add a new tool: import its component and push an entry to TOOLS below.
 import RulersTool from '../components/tools/RulersTool.vue'
+import GcWidgetInspector from '../components/tools/GcWidgetInspector.vue'
 import TailwindInspectorTool from '../components/tools/TailwindInspectorTool.vue'
 import BreakpointTool from '../components/tools/BreakpointTool.vue'
 import SpacingTool from '../components/tools/SpacingTool.vue'
@@ -66,6 +67,19 @@ const TOOLS: ToolMeta[] = [
       <line x1="12" y1="18" x2="20" y2="18"/>
     </svg>`,
     component: CssVarsTool
+  },
+
+  // ─ Gamechanger ─────────────────────────────────────────────────────────────
+  {
+    id: 'gc-widget-inspector',
+    label: 'Widgets',
+    description: 'Scan and highlight Gamechanger widgets on the page via widgettype attributes.',
+    category: 'gc',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <path d="M3 9h18M9 21V9"/>
+    </svg>`,
+    component: GcWidgetInspector
   },
 
   // ─ Convert ─────────────────────────────────────────────────────────────────

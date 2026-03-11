@@ -1,29 +1,38 @@
 <template>
-  <div class="rulers-tool">
-    <!-- Status + toggle -->
-    <div class="rulers-tool__status-row">
+  <div class="flex flex-col gap-6 py-2">
+    <div class="flex items-center gap-3">
       <button
-        class="btn"
-        :class="enabled ? 'btn--danger' : 'btn--primary'"
+        class="inline-flex items-center px-3.5 py-1.5 rounded-tool text-xs font-semibold border cursor-pointer transition-all whitespace-nowrap"
+        :class="
+          enabled
+            ? 'bg-red-900/60 border-red-500/40 text-red-300 hover:bg-red-800/80 hover:border-red-500/60'
+            : 'bg-blue-600/85 border-sky-400/50 text-sky-100 shadow-[0_0_10px_rgba(56,189,248,0.15)] hover:bg-blue-600 hover:border-sky-400/80 hover:shadow-[0_0_16px_rgba(56,189,248,0.25)]'
+        "
         @click="toggleRulers"
       >
         {{ enabled ? 'Disable' : 'Enable Rulers' }}
       </button>
       <div
-        class="status-pill"
-        :class="enabled ? 'status-pill--on' : 'status-pill--off'"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide border"
+        :class="
+          enabled
+            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-400'
+            : 'bg-slate-500/10 border-slate-500/25 text-bp-muted'
+        "
       >
-        <span class="status-pill__dot" />
+        <span
+          class="w-1.5 h-1.5 rounded-full bg-current"
+          :class="enabled ? 'animate-pulse' : ''"
+        />
         <span>{{ enabled ? 'Active' : 'Inactive' }}</span>
       </div>
     </div>
 
-    <div class="bp-sep my-6" />
+    <div class="bp-sep" />
 
-    <!-- Add ruler action cards -->
-    <div class="rulers-tool__actions">
+    <div class="flex gap-2.5">
       <button
-        class="action-card"
+        class="flex-1 flex flex-col items-center gap-2 py-5 px-3 rounded-panel border border-bp-border bg-bp-surface text-bp-text cursor-pointer transition-all hover:bg-blue-600/12 hover:border-blue-600/40 hover:text-bp-accent hover:shadow-[0_0_12px_rgba(56,189,248,0.1)] disabled:opacity-30 disabled:cursor-not-allowed"
         :disabled="!enabled"
         @click="addRuler('h')"
       >
@@ -32,7 +41,7 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.75"
-          class="action-card__icon"
+          class="w-5.5 h-5.5"
         >
           <line
             x1="2"
@@ -59,12 +68,12 @@
             y2="15"
           />
         </svg>
-        <span class="action-card__label">Horizontal</span>
-        <span class="action-card__sub">H guide</span>
+        <span class="text-[13px] font-semibold">Horizontal</span>
+        <span class="text-[10px] text-bp-muted">H guide</span>
       </button>
 
       <button
-        class="action-card"
+        class="flex-1 flex flex-col items-center gap-2 py-5 px-3 rounded-panel border border-bp-border bg-bp-surface text-bp-text cursor-pointer transition-all hover:bg-blue-600/12 hover:border-blue-600/40 hover:text-bp-accent hover:shadow-[0_0_12px_rgba(56,189,248,0.1)] disabled:opacity-30 disabled:cursor-not-allowed"
         :disabled="!enabled"
         @click="addRuler('v')"
       >
@@ -73,7 +82,7 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.75"
-          class="action-card__icon"
+          class="w-5.5 h-5.5"
         >
           <line
             x1="12"
@@ -100,12 +109,12 @@
             y2="19"
           />
         </svg>
-        <span class="action-card__label">Vertical</span>
-        <span class="action-card__sub">V guide</span>
+        <span class="text-[13px] font-semibold">Vertical</span>
+        <span class="text-[10px] text-bp-muted">V guide</span>
       </button>
 
       <button
-        class="action-card action-card--danger"
+        class="flex-1 flex flex-col items-center gap-2 py-5 px-3 rounded-panel border border-bp-border bg-bp-surface text-bp-text cursor-pointer transition-all hover:bg-red-500/10 hover:border-red-500/35 hover:text-red-400 disabled:opacity-30 disabled:cursor-not-allowed"
         :disabled="!enabled"
         @click="clearAll"
       >
@@ -114,15 +123,15 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.75"
-          class="action-card__icon"
+          class="w-5.5 h-5.5"
         >
           <polyline points="3 6 5 6 21 6" />
           <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
           <path d="M10 11v6M14 11v6" />
           <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
         </svg>
-        <span class="action-card__label">Clear All</span>
-        <span class="action-card__sub">Remove guides</span>
+        <span class="text-[13px] font-semibold">Clear All</span>
+        <span class="text-[10px] text-bp-muted">Remove guides</span>
       </button>
     </div>
   </div>
@@ -161,161 +170,3 @@
     await sendToContent({ type: 'RULERS_CLEAR' })
   }
 </script>
-
-<style scoped>
-  .rulers-tool {
-    display: flex;
-    flex-direction: column;
-    padding: 8px 0;
-    gap: 4px;
-  }
-
-  .rulers-tool__status-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .rulers-tool__actions {
-    display: flex;
-    gap: 10px;
-  }
-
-  /* Status pill */
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    border: 1px solid;
-  }
-
-  .status-pill--on {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.35);
-    color: #34d399;
-  }
-
-  .status-pill--off {
-    background: rgba(100, 116, 139, 0.08);
-    border-color: rgba(100, 116, 139, 0.25);
-    color: var(--color-bp-muted);
-  }
-
-  .status-pill__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .status-pill--on .status-pill__dot {
-    box-shadow: 0 0 6px currentColor;
-    animation: pulse-dot 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse-dot {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.4;
-    }
-  }
-
-  /* Action cards */
-  .action-card {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 20px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--color-bp-border);
-    background: var(--color-bp-surface);
-    color: var(--color-bp-text);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .action-card:hover:not(:disabled) {
-    background: rgba(37, 99, 235, 0.12);
-    border-color: rgba(37, 99, 235, 0.4);
-    color: var(--color-bp-accent);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.1);
-  }
-
-  .action-card:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  .action-card--danger:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.35);
-    color: #f87171;
-    box-shadow: none;
-  }
-
-  .action-card__icon {
-    width: 22px;
-    height: 22px;
-  }
-
-  .action-card__label {
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .action-card__sub {
-    font-size: 10px;
-    color: var(--color-bp-muted);
-  }
-
-  /* Ghost button */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 14px;
-    border-radius: var(--radius-tool);
-    font-size: 12px;
-    font-weight: 500;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-
-  .btn--primary {
-    background: rgba(37, 99, 235, 0.85);
-    border-color: rgba(56, 189, 248, 0.5);
-    color: #e0f2fe;
-    font-weight: 600;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
-  }
-
-  .btn--primary:hover {
-    background: rgba(37, 99, 235, 1);
-    border-color: rgba(56, 189, 248, 0.8);
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
-  }
-
-  .btn--danger {
-    background: rgba(127, 29, 29, 0.6);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #fca5a5;
-    font-weight: 600;
-  }
-
-  .btn--danger:hover {
-    background: rgba(153, 27, 27, 0.8);
-    border-color: rgba(239, 68, 68, 0.6);
-  }
-</style>

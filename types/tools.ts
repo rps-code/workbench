@@ -10,7 +10,7 @@ export interface ToolMeta {
   /** Short description shown on hover */
   description: string
   /** Visual category tag */
-  category: 'page' | 'inspect' | 'convert' | 'misc'
+  category: 'page' | 'inspect' | 'convert' | 'misc' | 'gc'
   /** The Vue component to render in the tool panel */
   component: Component
 }

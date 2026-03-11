@@ -1,5 +1,6 @@
 import { RulersController } from '../composables/rulers'
 import { TailwindInspectorController } from '../composables/tailwindInspector'
+import { GcInspectorController } from '../composables/gcInspector'
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -8,6 +9,7 @@ export default defineContentScript({
   async main(_ctx) {
     const rulers = new RulersController()
     const inspector = new TailwindInspectorController()
+    const gcInspector = new GcInspectorController()
 
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       switch (message.type) {
@@ -33,6 +35,11 @@ export default defineContentScript({
 
         case 'INSPECTOR_OFF':
           inspector.disable()
+          sendResponse({ ok: true })
+          break
+
+        case 'GC_OVERLAY_TOGGLE':
+          gcInspector.toggle()
           sendResponse({ ok: true })
           break
       }

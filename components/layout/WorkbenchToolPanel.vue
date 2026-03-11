@@ -1,33 +1,32 @@
 <template>
   <main
-    class="tool-panel"
+    class="flex-1 flex flex-col overflow-hidden h-full"
     role="main"
   >
-    <!-- Header bar -->
-    <header class="tool-panel__header">
-      <div class="tool-panel__header-left">
+    <header class="flex items-center justify-between gap-3 px-3.5 py-2.5 min-h-11 bg-[rgba(7,13,26,0.6)] backdrop-blur-sm">
+      <div class="flex items-center gap-2 shrink-0">
         <span
-          class="tool-panel__header-icon"
           v-if="currentTool"
+          class="w-4.5 h-4.5 text-bp-accent [&_svg]:w-full [&_svg]:h-full"
           v-html="currentTool.icon"
           aria-hidden="true"
         />
-        <h1 class="tool-panel__title">{{ currentTool?.label ?? 'Workbench' }}</h1>
+        <h1 class="text-[13px] font-semibold text-bp-text tracking-[0.02em]">{{ currentTool?.label ?? 'Workbench' }}</h1>
         <span
           v-if="currentTool"
           class="bp-tag"
-          >{{ currentTool.category }}</span
         >
+          {{ currentTool.category }}
+        </span>
       </div>
-      <div class="tool-panel__header-right">
-        <p class="tool-panel__description">{{ currentTool?.description ?? '' }}</p>
+      <div class="flex-1 flex justify-end">
+        <p class="text-[11px] text-bp-muted text-right max-w-xs">{{ currentTool?.description ?? '' }}</p>
       </div>
     </header>
 
     <div class="bp-sep" />
 
-    <!-- Tool viewport -->
-    <div class="tool-panel__content">
+    <div class="flex-1 overflow-auto p-5">
       <Transition
         name="fade"
         mode="out-in"
@@ -39,7 +38,7 @@
         />
         <div
           v-else
-          class="tool-panel__empty"
+          class="flex items-center justify-center h-full"
         >
           <p class="text-bp-muted text-sm">Select a tool from the sidebar.</p>
         </div>
@@ -53,77 +52,3 @@
 
   const { currentTool } = useToolRegistry()
 </script>
-
-<style scoped>
-  .tool-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    height: 100%;
-  }
-
-  /* Header */
-  .tool-panel__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px;
-    min-height: 44px;
-    background: rgba(7, 13, 26, 0.6);
-    backdrop-filter: blur(4px);
-  }
-
-  .tool-panel__header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .tool-panel__header-icon {
-    width: 18px;
-    height: 18px;
-    color: var(--color-bp-accent);
-  }
-
-  .tool-panel__header-icon :deep(svg) {
-    width: 100%;
-    height: 100%;
-  }
-
-  .tool-panel__title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-bp-text);
-    letter-spacing: 0.02em;
-  }
-
-  .tool-panel__header-right {
-    flex: 1;
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .tool-panel__description {
-    font-size: 11px;
-    color: var(--color-bp-muted);
-    text-align: right;
-    max-width: 320px;
-  }
-
-  /* Content */
-  .tool-panel__content {
-    flex: 1;
-    overflow: auto;
-    padding: 20px;
-  }
-
-  .tool-panel__empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-  }
-</style>
