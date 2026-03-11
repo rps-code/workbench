@@ -46,7 +46,7 @@
     </nav>
 
     <div class="flex items-center justify-center h-9 border-t border-bp-border shrink-0">
-      <span class="bp-tag">v0.1</span>
+      <span class="bp-tag">v{{ version }}</span>
     </div>
   </aside>
 
@@ -66,6 +66,7 @@
   import { ref } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
   import type { ToolMeta } from '../../types/tools'
+  import { version } from '../../package.json'
 
   interface TooltipState {
     label: string

@@ -12,7 +12,7 @@ export default defineConfig({
     name: 'Workbench',
     short_name: 'Workbench',
     description: 'A swiss-army knife DevTools extension for web developers — rulers, Tailwind inspector, and more.',
-    version: '0.1.0',
+    version: '1.0.0',
     author: 'Karl',
     icons: {
       '16': 'icon/16.png',

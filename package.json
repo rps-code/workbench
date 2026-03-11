@@ -1,6 +1,6 @@
 {
   "name": "workbench",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Workbench - a swiss-army knife devtools extension for web developers",
   "private": true,
   "type": "module",
