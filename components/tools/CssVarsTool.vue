@@ -1,6 +1,5 @@
 <template>
   <div class="vars-tool">
-    <!-- Controls -->
     <div class="controls">
       <button
         class="btn btn--primary"
@@ -32,7 +31,6 @@
       >
     </div>
 
-    <!-- Empty state -->
     <div
       v-if="!vars.length && !loading"
       class="empty"
@@ -40,12 +38,10 @@
       <p>Click <strong>Scan Page</strong> to extract all CSS custom properties from the inspected tab.</p>
     </div>
 
-    <!-- Results -->
     <div
       v-else
       class="vars-list"
     >
-      <!-- Group by prefix -->
       <template
         v-for="[group, items] in groupedVars"
         :key="group"
@@ -57,7 +53,6 @@
           class="var-row"
           @click="copyVar(v.name)"
         >
-          <!-- Color swatch if value looks like a color -->
           <span
             v-if="v.isColor"
             class="var-row__swatch"

@@ -1,7 +1,6 @@
 import { ref, computed, reactive } from 'vue'
 import type { ToolMeta } from '../types/tools'
 
-// ── Tool imports ─────────────────────────────────────────────────────────────
 // To add a new tool: import its component and push an entry to TOOLS below.
 import RulersTool from '../components/tools/RulersTool.vue'
 import GcWidgetInspector from '../components/tools/GcWidgetInspector.vue'
@@ -11,9 +10,7 @@ import SpacingTool from '../components/tools/SpacingTool.vue'
 import ColorPickerTool from '../components/tools/ColorPickerTool.vue'
 import CssVarsTool from '../components/tools/CssVarsTool.vue'
 
-// ── Registry ──────────────────────────────────────────────────────────────────
 const TOOLS: ToolMeta[] = [
-  // ─ Page overlays ───────────────────────────────────────────────────────────
   {
     id: 'rulers',
     label: 'Rulers',
@@ -29,7 +26,6 @@ const TOOLS: ToolMeta[] = [
     component: RulersTool
   },
 
-  // ─ Inspect ─────────────────────────────────────────────────────────────────
   {
     id: 'tailwind-inspector',
     label: 'TW Inspect',
@@ -69,7 +65,6 @@ const TOOLS: ToolMeta[] = [
     component: CssVarsTool
   },
 
-  // ─ Gamechanger ─────────────────────────────────────────────────────────────
   {
     id: 'gc-widget-inspector',
     label: 'Widgets',
@@ -82,7 +77,6 @@ const TOOLS: ToolMeta[] = [
     component: GcWidgetInspector
   },
 
-  // ─ Convert ─────────────────────────────────────────────────────────────────
   {
     id: 'spacing',
     label: 'Spacing',
@@ -111,13 +105,11 @@ const TOOLS: ToolMeta[] = [
   }
 ]
 
-// ── Reactive state ─────────────────────────────────────────────────────────────
 const activeTool = ref<string>(TOOLS[0]?.id ?? '')
 
 /** Set of tool IDs currently active/running on the page */
 const runningTools = reactive(new Set<string>())
 
-// ── Composable ────────────────────────────────────────────────────────────────
 export function useToolRegistry() {
 
   const currentTool = computed(() => TOOLS.find(t => t.id === activeTool.value) ?? null)

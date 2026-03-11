@@ -1,6 +1,5 @@
 <template>
   <div class="bp-tool">
-    <!-- Live breakpoint badge -->
     <div class="bp-tool__hero">
       <div
         class="bp-badge"
@@ -17,7 +16,6 @@
 
     <div class="bp-sep my-4" />
 
-    <!-- Breakpoint scale -->
     <div class="scale">
       <div
         v-for="bp in BREAKPOINTS"
@@ -44,7 +42,6 @@
 
     <div class="bp-sep my-4" />
 
-    <!-- Viewport info -->
     <div class="info-grid">
       <div class="info-cell">
         <span class="info-label">Width</span>

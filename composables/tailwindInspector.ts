@@ -1,4 +1,3 @@
-// ── Types ─────────────────────────────────────────────────────────────────────
 interface ParsedClass {
   raw: string
   base: string
@@ -6,7 +5,6 @@ interface ParsedClass {
   category: string
 }
 
-// ── Variant detection ─────────────────────────────────────────────────────────
 const STATE_VARIANTS = new Set([
   'hover',
   'focus',
@@ -45,7 +43,6 @@ function classifyVariant(v: string): VariantGroup {
   return 'other'
 }
 
-// ── Tailwind class patterns ───────────────────────────────────────────────────
 // [pattern, category, chip-colour]
 const CLASS_PATTERNS: Array<[RegExp, string, string]> = [
   // Layout & position
@@ -143,7 +140,6 @@ function parseClass(raw: string): ParsedClass {
   return { raw, base, variants, category }
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 function colorSwatch(color: string): string {
   return `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${color};border:1px solid rgba(255,255,255,0.15);margin-right:4px;vertical-align:middle;flex-shrink:0;"></span>`
 }
@@ -159,7 +155,6 @@ function catHeader(label: string): string {
   return `<div style="font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;margin-bottom:3px;">${label}</div>`
 }
 
-// ── Controller ────────────────────────────────────────────────────────────────
 export class TailwindInspectorController {
   private active = false
   private tooltip: HTMLElement | null = null
@@ -318,7 +313,6 @@ export class TailwindInspectorController {
       byVariantGroup.get(vg)!.classes.push(c)
     }
 
-    // ── Computed extras ──────────────────────────────────────────────────────
     const extras: string[] = []
 
     const fg = cs.color
@@ -372,7 +366,6 @@ export class TailwindInspectorController {
       extras.push(`<div style="color:#64748b;font-size:10px;margin-bottom:2px;">gap <span style="color:#38bdf8;">${gap}</span></div>`)
     }
 
-    // ── Build HTML ──────────────────────────────────────────────────────────
     let html = `<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;">
       <span><span style="color:#38bdf8;font-weight:700;">&lt;${tag}&gt;</span>${idStr}</span>
       <span style="color:#334155;font-size:10px;margin-left:10px;white-space:nowrap;">${Math.round(rect.width)} × ${Math.round(rect.height)}</span>
