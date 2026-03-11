@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+
+/* ─── Blueprint Design Tokens ──────────────────────────────────────────────── */
+@theme {
+  --color-bp-void: #070d1a;
+  --color-bp-base: #0a1628;
+  --color-bp-surface: #0f1f38;
+  --color-bp-raised: #152844;
+  --color-bp-border: #1e3a5f;
+  --color-bp-grid: #1a3050;
+  --color-bp-line: #2563eb;
+  --color-bp-accent: #38bdf8;
+  --color-bp-cyan: #06b6d4;
+  --color-bp-text: #e2e8f0;
+  --color-bp-muted: #64748b;
+  --color-bp-dim: #334155;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --radius-panel: 0.5rem;
+  --radius-tool: 0.375rem;
+
+  --shadow-panel: 0 4px 24px 0 rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(37, 99, 235, 0.15);
+  --shadow-glow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+/* ─── Base Reset ────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-bp-text);
+  background: var(--color-bp-base);
+}
+
+/* ─── Blueprint Grid Background ──────────────────────────────────────────────
+   Two-level grid: coarse (80px) + fine (16px), both animating slowly
+────────────────────────────────────────────────────────────────────────────── */
+.blueprint-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.blueprint-bg::before,
+.blueprint-bg::after {
+  content: '';
+  position: absolute;
+  inset: -100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Fine grid */
+.blueprint-bg::before {
+  background-image: linear-gradient(rgba(37, 99, 235, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(37, 99, 235, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+  animation: grid-drift 60s linear infinite;
+}
+
+/* Coarse grid */
+.blueprint-bg::after {
+  background-image: linear-gradient(rgba(37, 99, 235, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(37, 99, 235, 0.18) 1px, transparent 1px);
+  background-size: 100px 100px;
+  animation: grid-drift 60s linear infinite;
+}
+
+@keyframes grid-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(100px, 100px);
+  }
+}
+
+/* ─── Blueprint Vignette ─────────────────────────────────────────────────────*/
+.blueprint-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(7, 13, 26, 0.7) 100%);
+}
+
+/* ─── Scrollbar Styling ───────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bp-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-bp-border);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-bp-line);
+}
+
+/* ─── Focus Rings ─────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 1.5px solid var(--color-bp-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ─── Selection ────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(56, 189, 248, 0.25);
+  color: var(--color-bp-text);
+}
+
+/* ─── Utility: Blueprint Panel Card ─────────────────────────────────────────*/
+.bp-panel {
+  background: var(--color-bp-surface);
+  border: 1px solid var(--color-bp-border);
+  border-radius: var(--radius-panel);
+}
+
+.bp-panel-raised {
+  background: var(--color-bp-raised);
+  border: 1px solid var(--color-bp-border);
+  border-radius: var(--radius-panel);
+}
+
+/* ─── Utility: Glow accent text ──────────────────────────────────────────── */
+.bp-glow-text {
+  color: var(--color-bp-accent);
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+
+/* ─── Utility: Separator ─────────────────────────────────────────────────── */
+.bp-sep {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-bp-border) 20%, var(--color-bp-border) 80%, transparent);
+}
+
+/* ─── Tag / Badge ─────────────────────────────────────────────────────────── */
+.bp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  color: var(--color-bp-accent);
+}
+
+/* ─── Transition helpers ─────────────────────────────────────────────────── */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.slide-enter-from,
+.slide-leave-to {
+  transform: translateX(-8px);
+  opacity: 0;
+}
