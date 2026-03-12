@@ -2,8 +2,8 @@
   <div class="flex flex-col gap-5 h-full">
     <ToolToggle
       :active="overlayActive"
-      enable-label="Enable Overlays"
-      disable-label="Disable Overlays"
+      enable-label="Enable Overlay"
+      disable-label="Disable Overlay"
       @toggle="toggleOverlay"
     />
 
@@ -79,7 +79,7 @@
       <div
         v-for="w in widgets"
         :key="w.index"
-        class="flex flex-col rounded-panel border border-bp-border bg-bp-surface overflow-hidden hover:border-blue-600/50 hover:bg-bp-raised transition-colors cursor-pointer group"
+        class="flex flex-col rounded-panel border border-bp-border bg-bp-surface overflow-hidden hover:border-blue-600/50 transition-colors cursor-pointer group"
         @click="inspectWidget(w)"
       >
         <div class="flex items-start justify-between gap-2 px-3 pt-3 pb-2">
@@ -118,20 +118,20 @@
           </div>
         </template>
 
-        <template v-if="w.vue && hasProps(w.vue.props)">
+        <template v-if="w.vue && hasProps(w.vue.propDefs)">
           <div class="h-px bg-bp-border mx-3" />
           <div class="flex flex-col gap-0.5 px-3 py-2">
             <div class="text-[8px] font-semibold tracking-widest uppercase text-bp-dim mb-1">Props</div>
             <div
-              v-for="[k, v] in Object.entries(w.vue.props).slice(0, 8)"
+              v-for="[k, v] in Object.entries(w.vue.propDefs).slice(0, 8)"
               :key="k"
               class="flex gap-2 text-[10px] font-mono"
             >
               <span class="text-violet-400/80 shrink-0">{{ k }}:</span>
-              <span class="text-bp-muted truncate">{{ truncate(serialize(v), 55) }}</span>
+              <span class="text-bp-muted truncate">{{ v }}</span>
             </div>
-            <div v-if="Object.keys(w.vue.props).length > 8" class="text-[9px] text-bp-dim mt-0.5">
-              +{{ Object.keys(w.vue.props).length - 8 }} more…
+            <div v-if="Object.keys(w.vue.propDefs).length > 8" class="text-[9px] text-bp-dim mt-0.5">
+              +{{ Object.keys(w.vue.propDefs).length - 8 }} more…
             </div>
           </div>
         </template>
@@ -163,7 +163,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { ref, computed } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
   import { useContentBridge } from '../../composables/useContentBridge'
   import ToolToggle from '../ToolToggle.vue'
@@ -171,6 +171,7 @@
   interface VueInfo {
     name: string | null
     props: Record<string, unknown>
+    propDefs: Record<string, string>
     emits: string[] | null
   }
 
@@ -184,19 +185,19 @@
     rect: { x: number; y: number; w: number; h: number }
   }
 
-  const { setToolRunning } = useToolRegistry()
+  const { setToolRunning, runningTools } = useToolRegistry()
   const { sendToContent } = useContentBridge()
-  const overlayActive = ref(false)
+  const overlayActive = computed(() => runningTools.has('gc-widget-inspector'))
   const scanning = ref(false)
   const scanned = ref(false)
   const containerError = ref(false)
   const widgets = ref<WidgetItem[]>([])
 
   async function toggleOverlay() {
-    overlayActive.value = !overlayActive.value
-    setToolRunning('gc-widget-inspector', overlayActive.value)
+    const next = !overlayActive.value
+    setToolRunning('gc-widget-inspector', next)
     await sendToContent({ type: 'GC_OVERLAY_TOGGLE' })
-    if (overlayActive.value) await scan()
+    if (next) await scan()
   }
 
   async function scan() {
@@ -219,6 +220,18 @@
               if (p && typeof p === 'object') {
                 for (const [k, v] of Object.entries(p)) {
                   try { obj.vue.props[k] = typeof v === 'object' && v !== null ? JSON.parse(JSON.stringify(v)) : v } catch { obj.vue.props[k] = '[complex]' }
+                }
+              }
+              const typeDefs = vc.type?.props || {}
+              obj.vue.propDefs = {}
+              for (const [k, v] of Object.entries(typeDefs)) {
+                if (!v) obj.vue.propDefs[k] = 'any'
+                else if (typeof v === 'function') obj.vue.propDefs[k] = v.name
+                else if (typeof v === 'object') {
+                  const t = v.type
+                  if (!t) obj.vue.propDefs[k] = 'any'
+                  else if (Array.isArray(t)) obj.vue.propDefs[k] = t.map(f => f.name).join(' | ')
+                  else obj.vue.propDefs[k] = t.name
                 }
               }
               const emits = vc.type?.emits
@@ -251,7 +264,9 @@
   function inspectWidget(w: WidgetItem) {
     const script = `(function() {
       const c = document.querySelector('.' + CSS.escape('@container/page'))
-      if (c) inspect(c.querySelectorAll('[widgettype]')[${w.index}])
+      if (!c) return
+      const el = c.querySelectorAll('[widgettype]')[${w.index}]
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); inspect(el) }
     })()`
     chrome.devtools.inspectedWindow.eval(script, () => {})
   }
@@ -266,17 +281,6 @@
 
   function hasProps(props: Record<string, unknown>) {
     return Object.keys(props).length > 0
-  }
-
-  function serialize(v: unknown): string {
-    if (v === null) return 'null'
-    if (v === undefined) return 'undefined'
-    if (typeof v !== 'object') return String(v)
-    try {
-      return JSON.stringify(v) ?? '(complex)'
-    } catch {
-      return '(not serializable)'
-    }
   }
 
   function truncate(s: string, len: number) {

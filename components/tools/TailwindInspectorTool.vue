@@ -47,14 +47,14 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
   import { useContentBridge } from '../../composables/useContentBridge'
   import ToolToggle from '../ToolToggle.vue'
 
-  const { setToolRunning } = useToolRegistry()
+  const { setToolRunning, runningTools } = useToolRegistry()
   const { sendToContent } = useContentBridge()
-  const enabled = ref(false)
+  const enabled = computed(() => runningTools.has('tailwind-inspector'))
 
   const LEGEND = [
     { label: 'Spacing', color: '#34d399' },
@@ -68,8 +68,8 @@
   ]
 
   async function toggle() {
-    enabled.value = !enabled.value
-    setToolRunning('tailwind-inspector', enabled.value)
+    const next = !enabled.value
+    setToolRunning('tailwind-inspector', next)
     await sendToContent({ type: 'INSPECTOR_TOGGLE' })
   }
 </script>

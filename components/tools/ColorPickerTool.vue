@@ -20,9 +20,6 @@
     <div class="color-display">
       <div class="swatch" :style="{ background: hex }" />
       <input v-model="hex" type="text" class="hex-input" placeholder="#38bdf8" spellcheck="false" @input="onHexInput" />
-      <button class="copy-btn" :class="{ 'copy-btn--copied': copied }" @click="copy(hex)">
-        {{ copied ? '✓' : 'Copy' }}
-      </button>
     </div>
 
     <div class="bp-sep my-4" />
@@ -30,8 +27,7 @@
     <div class="formats">
       <div v-for="fmt in formats" :key="fmt.label" class="format-row">
         <span class="format-row__label">{{ fmt.label }}</span>
-        <span class="format-row__value">{{ fmt.value }}</span>
-        <button class="copy-btn copy-btn--sm" @click="copy(fmt.value)">Copy</button>
+        <span class="format-row__value selectable" @click="selectText($event)">{{ fmt.value }}</span>
       </div>
     </div>
 
@@ -41,8 +37,8 @@
       <span class="tw-match__label">Nearest Tailwind</span>
       <div v-if="nearestTw" class="tw-match__result">
         <span class="tw-match__swatch" :style="{ background: nearestTw.hex }" />
-        <code class="tw-match__name" @click="copy(nearestTw.name)">{{ nearestTw.name }}</code>
-        <span class="tw-match__hex">{{ nearestTw.hex }}</span>
+        <code class="tw-match__name selectable" @click="selectText($event)">{{ nearestTw.name }}</code>
+        <span class="tw-match__hex selectable" @click="selectText($event)">{{ nearestTw.hex }}</span>
         <span class="tw-match__diff">Δ {{ nearestTw.diff }}</span>
       </div>
     </div>
@@ -58,18 +54,25 @@
   </div>
 </template>
 
+<script lang="ts">
+  import { ref } from 'vue'
+  // Declared at module scope so state survives tool tab switches
+  const hex = ref('#38bdf8')
+  const history = ref<string[]>([])
+</script>
+
 <script setup lang="ts">
   import { ref, computed } from 'vue'
+  import { useToolRegistry } from '../../composables/useToolRegistry'
 
-  const hex = ref('#38bdf8')
+  const { setToolRunning } = useToolRegistry()
   const picking = ref(false)
-  const copied = ref(false)
-  const history = ref<string[]>([])
   const supportsEyeDropper = 'EyeDropper' in window
 
   async function openEyeDropper() {
     if (!supportsEyeDropper) return
     picking.value = true
+    setToolRunning('color-picker', true)
     try {
       const dropper = new (window as any).EyeDropper()
       const result = await dropper.open()
@@ -78,6 +81,7 @@
       // user cancelled
     } finally {
       picking.value = false
+      setToolRunning('color-picker', false)
     }
   }
 
@@ -93,6 +97,14 @@
     if (/^#[0-9a-f]{6}$/i.test(v) || /^#[0-9a-f]{3}$/i.test(v)) {
       hex.value = v.toLowerCase()
     }
+  }
+
+  function selectText(e: MouseEvent) {
+    const el = e.currentTarget as HTMLElement
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const sel = window.getSelection()
+    if (sel) { sel.removeAllRanges(); sel.addRange(range) }
   }
 
   function hexToRgb(h: string): [number, number, number] {
@@ -169,12 +181,6 @@
     }
     return best
   })
-
-  async function copy(text: string) {
-    await navigator.clipboard.writeText(text)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 1500)
-  }
 </script>
 
 <style scoped>
@@ -303,31 +309,9 @@
     color: var(--color-bp-text);
   }
 
-  .copy-btn {
-    padding: 4px 10px;
-    border-radius: var(--radius-tool);
-    border: 1px solid var(--color-bp-border);
-    background: transparent;
-    color: var(--color-bp-muted);
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.15s;
-    flex-shrink: 0;
-  }
-
-  .copy-btn:hover {
-    border-color: var(--color-bp-accent);
-    color: var(--color-bp-accent);
-  }
-
-  .copy-btn--copied {
-    border-color: #34d399;
-    color: #34d399;
-  }
-
-  .copy-btn--sm {
-    padding: 2px 7px;
-    font-size: 10px;
+  .selectable {
+    cursor: text;
+    user-select: text;
   }
 
   .tw-match {
@@ -367,12 +351,7 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--color-bp-accent);
-    cursor: pointer;
     flex: 1;
-  }
-
-  .tw-match__name:hover {
-    text-decoration: underline;
   }
 
   .tw-match__hex {

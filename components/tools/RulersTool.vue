@@ -59,28 +59,24 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
   import { useContentBridge } from '../../composables/useContentBridge'
   import ToolToggle from '../ToolToggle.vue'
 
   type Axis = 'h' | 'v'
 
-  const { setToolRunning } = useToolRegistry()
+  const { setToolRunning, runningTools } = useToolRegistry()
   const { sendToContent } = useContentBridge()
-  const enabled = ref(false)
+  const enabled = computed(() => runningTools.has('rulers'))
 
   async function toggleRulers() {
-    enabled.value = !enabled.value
-    setToolRunning('rulers', enabled.value)
+    setToolRunning('rulers', !enabled.value)
     await sendToContent({ type: 'RULERS_TOGGLE' })
   }
 
   async function addRuler(axis: Axis) {
-    if (!enabled.value) {
-      enabled.value = true
-      setToolRunning('rulers', true)
-    }
+    if (!enabled.value) setToolRunning('rulers', true)
     await sendToContent({ type: 'RULERS_ADD', axis })
   }
 
