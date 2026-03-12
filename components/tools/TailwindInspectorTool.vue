@@ -31,14 +31,14 @@
     <div class="bp-sep" />
 
     <div>
-      <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-bp-muted mb-2.5">Category colours</div>
+      <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-bp-muted mb-2.5">Category Colours</div>
       <div class="flex flex-wrap gap-2">
         <div
           v-for="item in LEGEND"
           :key="item.label"
           class="flex items-center gap-1.5 text-[11px] text-bp-muted"
         >
-          <span class="w-2.5 h-2.5 rounded-sm shrink-0" :style="{ background: item.color }" />
+          <span class="w-2.5 h-2.5 rounded-sm shrink-0" :style="{ background: item.colour }" />
           <span>{{ item.label }}</span>
         </div>
       </div>
@@ -57,14 +57,14 @@
   const enabled = computed(() => runningTools.has('tailwind-inspector'))
 
   const LEGEND = [
-    { label: 'Spacing', color: '#34d399' },
-    { label: 'Typography', color: '#a78bfa' },
-    { label: 'Color / BG', color: '#fb923c' },
-    { label: 'Layout / Flex / Grid', color: '#38bdf8' },
-    { label: 'Sizing', color: '#fbbf24' },
-    { label: 'Borders', color: '#f472b6' },
-    { label: 'Effects / FX', color: '#94a3b8' },
-    { label: 'Variant (hover/md/dark)', color: '#e2e8f0' }
+    { label: 'Spacing', colour: '#34d399' },
+    { label: 'Typography', colour: '#a78bfa' },
+    { label: 'Colour / BG', colour: '#fb923c' },
+    { label: 'Layout / Flex / Grid', colour: '#38bdf8' },
+    { label: 'Sizing', colour: '#fbbf24' },
+    { label: 'Borders', colour: '#f472b6' },
+    { label: 'Effects / FX', colour: '#94a3b8' },
+    { label: 'Variant (hover/md/dark)', colour: '#e2e8f0' }
   ]
 
   async function toggle() {

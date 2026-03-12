@@ -3,11 +3,11 @@
     <div class="bp-tool__hero">
       <div
         class="bp-badge"
-        :style="{ borderColor: current.color, boxShadow: `0 0 20px ${current.color}30` }"
+        :style="{ borderColor: current.colour, boxShadow: `0 0 20px ${current.colour}30` }"
       >
         <span
           class="bp-badge__name"
-          :style="{ color: current.color }"
+          :style="{ colour: current.colour }"
           >{{ current.name }}</span
         >
         <span class="bp-badge__px">{{ viewport.w }} × {{ viewport.h }}px</span>
@@ -26,12 +26,12 @@
         <div class="scale__track">
           <div
             class="scale__fill"
-            :style="{ width: `${Math.min((viewport.w / bp.max) * 100, 100)}%`, background: bp.color }"
+            :style="{ width: `${Math.min((viewport.w / bp.max) * 100, 100)}%`, background: bp.colour }"
           />
         </div>
         <span
           class="scale__label"
-          :style="bp.name === current.name ? { color: bp.color } : {}"
+          :style="bp.name === current.name ? { colour: bp.colour } : {}"
         >
           {{ bp.name }}
         </span>
@@ -71,12 +71,12 @@
   setToolRunning('breakpoint', true)
 
   const BREAKPOINTS = [
-    { name: 'xs', prefix: '(none)', min: 0, max: 639, color: '#94a3b8' },
-    { name: 'sm', prefix: 'sm:', min: 640, max: 767, color: '#38bdf8' },
-    { name: 'md', prefix: 'md:', min: 768, max: 1023, color: '#818cf8' },
-    { name: 'lg', prefix: 'lg:', min: 1024, max: 1279, color: '#a78bfa' },
-    { name: 'xl', prefix: 'xl:', min: 1280, max: 1535, color: '#f472b6' },
-    { name: '2xl', prefix: '2xl:', min: 1536, max: 99999, color: '#fb923c' }
+    { name: 'xs', prefix: '(none)', min: 0, max: 639, colour: '#94a3b8' },
+    { name: 'sm', prefix: 'sm:', min: 640, max: 767, colour: '#38bdf8' },
+    { name: 'md', prefix: 'md:', min: 768, max: 1023, colour: '#818cf8' },
+    { name: 'lg', prefix: 'lg:', min: 1024, max: 1279, colour: '#a78bfa' },
+    { name: 'xl', prefix: 'xl:', min: 1280, max: 1535, colour: '#f472b6' },
+    { name: '2xl', prefix: '2xl:', min: 1536, max: 99999, colour: '#fb923c' }
   ]
 
   const viewport = ref({ w: 0, h: 0 })
@@ -158,7 +158,7 @@
   .bp-badge__px {
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--color-bp-muted);
+    colour: var(--color-bp-muted);
     letter-spacing: 0.02em;
   }
 
@@ -203,7 +203,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-bp-muted);
+    colour: var(--color-bp-muted);
     text-align: center;
     transition: color 0.2s;
   }
@@ -211,14 +211,14 @@
   .scale__range {
     font-family: var(--font-mono);
     font-size: 10px;
-    color: var(--color-bp-muted);
+    colour: var(--color-bp-muted);
     text-align: right;
   }
 
   .scale__prefix {
     font-family: var(--font-mono);
     font-size: 10px;
-    color: var(--color-bp-dim);
+    colour: var(--color-bp-dim);
   }
 
   /* Info grid */
@@ -243,13 +243,13 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-bp-muted);
+    colour: var(--color-bp-muted);
   }
 
   .info-value {
     font-family: var(--font-mono);
     font-size: 14px;
     font-weight: 600;
-    color: var(--color-bp-accent);
+    colour: var(--color-bp-accent);
   }
 </style>

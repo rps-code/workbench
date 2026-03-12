@@ -1,5 +1,5 @@
 <template>
-  <div class="color-tool">
+  <div class="colour-tool">
     <div class="picker-row">
       <button
         class="eyedropper-btn"
@@ -17,7 +17,7 @@
       <p v-if="!supportsEyeDropper" class="unsupported">EyeDropper API not supported in this browser.</p>
     </div>
 
-    <div class="color-display">
+    <div class="colour-display">
       <div class="swatch" :style="{ background: hex }" />
       <input v-model="hex" type="text" class="hex-input" placeholder="#38bdf8" spellcheck="false" @input="onHexInput" />
     </div>
@@ -62,7 +62,7 @@
 </script>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue'
+  import { computed } from 'vue'
   import { useToolRegistry } from '../../composables/useToolRegistry'
 
   const { setToolRunning } = useToolRegistry()
@@ -72,7 +72,7 @@
   async function openEyeDropper() {
     if (!supportsEyeDropper) return
     picking.value = true
-    setToolRunning('color-picker', true)
+    setToolRunning('colour-picker', true)
     try {
       const dropper = new (window as any).EyeDropper()
       const result = await dropper.open()
@@ -81,7 +81,7 @@
       // user cancelled
     } finally {
       picking.value = false
-      setToolRunning('color-picker', false)
+      setToolRunning('colour-picker', false)
     }
   }
 
@@ -140,8 +140,8 @@
     ]
   })
 
-  // Full Tailwind v4 color palette
-  const TW_COLORS: [string, string][] = [
+  // Full Tailwind v4 colour palette
+  const TW_COLOURS: [string, string][] = [
     ['slate-50','#f8fafc'],['slate-100','#f1f5f9'],['slate-200','#e2e8f0'],['slate-300','#cbd5e1'],['slate-400','#94a3b8'],['slate-500','#64748b'],['slate-600','#475569'],['slate-700','#334155'],['slate-800','#1e293b'],['slate-900','#0f172a'],['slate-950','#020617'],
     ['gray-50','#f9fafb'],['gray-100','#f3f4f6'],['gray-200','#e5e7eb'],['gray-300','#d1d5db'],['gray-400','#9ca3af'],['gray-500','#6b7280'],['gray-600','#4b5563'],['gray-700','#374151'],['gray-800','#1f2937'],['gray-900','#111827'],['gray-950','#030712'],
     ['zinc-50','#fafafa'],['zinc-100','#f4f4f5'],['zinc-200','#e4e4e7'],['zinc-300','#d4d4d8'],['zinc-400','#a1a1aa'],['zinc-500','#71717a'],['zinc-600','#52525b'],['zinc-700','#3f3f46'],['zinc-800','#27272a'],['zinc-900','#18181b'],['zinc-950','#09090b'],
@@ -167,7 +167,7 @@
     ['white','#ffffff'],['black','#000000'],
   ]
 
-  function colorDiff(a: [number, number, number], b: [number, number, number]) {
+  function colourDiff(a: [number, number, number], b: [number, number, number]) {
     return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
   }
 
@@ -175,8 +175,8 @@
     if (!/^#[0-9a-f]{3,6}$/i.test(hex.value)) return null
     const rgb = hexToRgb(hex.value)
     let best = { name: '', hex: '', diff: Infinity }
-    for (const [name, h] of TW_COLORS) {
-      const d = colorDiff(rgb, hexToRgb(h))
+    for (const [name, h] of TW_COLOURS) {
+      const d = colourDiff(rgb, hexToRgb(h))
       if (d < best.diff) best = { name, hex: h, diff: Math.round(d) }
     }
     return best
@@ -184,7 +184,7 @@
 </script>
 
 <style scoped>
-  .color-tool {
+  .colour-tool {
     display: flex;
     flex-direction: column;
   }
@@ -243,7 +243,7 @@
     color: var(--color-bp-muted);
   }
 
-  .color-display {
+  .colour-display {
     display: flex;
     align-items: center;
     gap: 10px;

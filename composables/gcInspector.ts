@@ -3,12 +3,12 @@ type WidgetEntry = {
   overlay: HTMLElement
 }
 
-const COLORS = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa', '#c084fc', '#67e8f9', '#7dd3fc', '#93c5fd']
+const COLOURS = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa', '#c084fc', '#67e8f9', '#7dd3fc', '#93c5fd']
 
-function widgetColor(wt: string): string {
+function widgetColour(wt: string): string {
   let h = 0
   for (let i = 0; i < wt.length; i++) h = (h * 31 + wt.charCodeAt(i)) >>> 0
-  return COLORS[h % COLORS.length]
+  return COLOURS[h % COLOURS.length]
 }
 
 export class GcInspectorController {
@@ -39,15 +39,15 @@ export class GcInspectorController {
 
     for (const el of container.querySelectorAll<HTMLElement>('[widgettype]')) {
       const wt = el.getAttribute('widgettype') || '?'
-      const color = widgetColor(wt)
+      const colour = widgetColour(wt)
 
       const overlay = document.createElement('div')
       overlay.style.cssText = [
         'position:fixed',
         'box-sizing:border-box',
         'pointer-events:auto',
-        `border:1.5px solid ${color}44`,
-        `background:${color}08`,
+        `border:1.5px solid ${colour}44`,
+        `background:${colour}08`,
         'border-radius:4px',
         'z-index:2147483640',
         'overflow:hidden',
@@ -56,7 +56,7 @@ export class GcInspectorController {
         'transition:border-color 0.12s,background 0.12s'
       ].join(';')
 
-      // Header bar: dark navy base, color accent as left border stripe
+      // Header bar: dark navy base, colour accent as left border stripe
       const header = document.createElement('div')
       header.style.cssText = [
         'display:flex',
@@ -67,7 +67,7 @@ export class GcInspectorController {
         'height:22px',
         'min-height:22px',
         'background:rgba(7,13,26,0.88)',
-        `border-left:3px solid ${color}`,
+        `border-left:3px solid ${colour}`,
         'border-bottom:1px solid rgba(255,255,255,0.06)',
         'pointer-events:none',
         'flex-shrink:0'
@@ -97,7 +97,7 @@ export class GcInspectorController {
         'top:50%',
         'left:50%',
         'transform:translate(-50%,-50%) translateY(11px)',
-        `color:${color}18`,
+        `color:${colour}18`,
         'font-family:ui-monospace,monospace',
         'font-size:13px',
         'font-weight:900',
@@ -109,12 +109,12 @@ export class GcInspectorController {
       overlay.appendChild(watermark)
 
       overlay.addEventListener('mouseenter', () => {
-        overlay.style.borderColor = color + '88'
-        overlay.style.background = color + '12'
+        overlay.style.borderColor = colour + '88'
+        overlay.style.background = colour + '12'
       })
       overlay.addEventListener('mouseleave', () => {
-        overlay.style.borderColor = color + '44'
-        overlay.style.background = color + '08'
+        overlay.style.borderColor = colour + '44'
+        overlay.style.background = colour + '08'
       })
 
       document.body.appendChild(overlay)

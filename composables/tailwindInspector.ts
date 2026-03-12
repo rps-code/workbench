@@ -102,8 +102,8 @@ const CLASS_PATTERNS: Array<[RegExp, string, string]> = [
 ]
 
 function categoriseClass(base: string): [string, string] {
-  for (const [pattern, cat, color] of CLASS_PATTERNS) {
-    if (pattern.test(base)) return [cat, color]
+  for (const [pattern, cat, colour] of CLASS_PATTERNS) {
+    if (pattern.test(base)) return [cat, colour]
   }
   return ['other', '#64748b']
 }
@@ -116,9 +116,9 @@ function parseClass(raw: string): ParsedClass {
   return { raw, base, variants, category }
 }
 
-function chip(cls: ParsedClass, catColor: string): string {
+function chip(cls: ParsedClass, catColour: string): string {
   const vp = cls.variants.length ? `<span style="color:#64748b;margin-right:2px;">${cls.variants.join(':')}:</span>` : ''
-  return `<span style="display:inline-flex;align-items:center;padding:2px 6px;margin:2px 3px 2px 0;border-radius:4px;font-size:10.5px;line-height:1.5;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:${catColor};white-space:nowrap;" title="${cls.raw}">${vp}${cls.base}</span>`
+  return `<span style="display:inline-flex;align-items:center;padding:2px 6px;margin:2px 3px 2px 0;border-radius:4px;font-size:10.5px;line-height:1.5;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:${catColour};white-space:nowrap;" title="${cls.raw}">${vp}${cls.base}</span>`
 }
 
 const SEP = `<div style="height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,0.3) 20%,rgba(37,99,235,0.3) 80%,transparent);margin:7px 0;"></div>`
@@ -260,21 +260,21 @@ export class TailwindInspectorController {
     const baseClasses = parsed.filter(c => c.variants.length === 0)
     const variantClasses = parsed.filter(c => c.variants.length > 0)
 
-    const grouped = new Map<string, { classes: ParsedClass[]; color: string }>()
+    const grouped = new Map<string, { classes: ParsedClass[]; colour: string }>()
     for (const c of baseClasses) {
-      const [cat, color] = categoriseClass(c.base)
-      if (!grouped.has(cat)) grouped.set(cat, { classes: [], color })
+      const [cat, colour] = categoriseClass(c.base)
+      if (!grouped.has(cat)) grouped.set(cat, { classes: [], colour })
       grouped.get(cat)!.classes.push(c)
     }
 
-    const VGROUP_META: Record<VariantGroup, { label: string; color: string }> = {
-      responsive: { label: 'Responsive', color: '#38bdf8' },
-      state: { label: 'State variants', color: '#a78bfa' },
-      dark: { label: 'Dark mode', color: '#64748b' },
-      motion: { label: 'Motion', color: '#94a3b8' },
-      other: { label: 'Other variants', color: '#e2e8f0' }
+    const VGROUP_META: Record<VariantGroup, { label: string; colour: string }> = {
+      responsive: { label: 'Responsive', colour: '#38bdf8' },
+      state: { label: 'State variants', colour: '#a78bfa' },
+      dark: { label: 'Dark mode', colour: '#64748b' },
+      motion: { label: 'Motion', colour: '#94a3b8' },
+      other: { label: 'Other variants', colour: '#e2e8f0' }
     }
-    const byVariantGroup = new Map<string, { classes: ParsedClass[]; label: string; color: string }>()
+    const byVariantGroup = new Map<string, { classes: ParsedClass[]; label: string; colour: string }>()
     for (const c of variantClasses) {
       const vg = classifyVariant(c.variants[0] ?? '')
       if (!byVariantGroup.has(vg)) byVariantGroup.set(vg, { classes: [], ...VGROUP_META[vg] })
@@ -287,8 +287,8 @@ export class TailwindInspectorController {
     </div>`
 
     if (grouped.size > 0) {
-      for (const [cat, { classes, color }] of grouped) {
-        html += `<div style="margin-bottom:5px;">${catHeader(cat)}<div style="display:flex;flex-wrap:wrap;">${classes.map(c => chip(c, color)).join('')}</div></div>`
+      for (const [cat, { classes, colour }] of grouped) {
+        html += `<div style="margin-bottom:5px;">${catHeader(cat)}<div style="display:flex;flex-wrap:wrap;">${classes.map(c => chip(c, colour)).join('')}</div></div>`
       }
     } else if (!variantClasses.length) {
       html += `<div style="color:#64748b;font-size:11px;font-style:italic;padding:4px 0;">No Tailwind classes detected.</div>`
@@ -296,8 +296,8 @@ export class TailwindInspectorController {
 
     if (byVariantGroup.size > 0) {
       html += SEP
-      for (const [, { classes, label, color }] of byVariantGroup) {
-        html += `<div style="margin-bottom:5px;">${catHeader(label)}<div style="display:flex;flex-wrap:wrap;">${classes.map(c => chip(c, color)).join('')}</div></div>`
+      for (const [, { classes, label, colour }] of byVariantGroup) {
+        html += `<div style="margin-bottom:5px;">${catHeader(label)}<div style="display:flex;flex-wrap:wrap;">${classes.map(c => chip(c, colour)).join('')}</div></div>`
       }
     }
 

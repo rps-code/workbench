@@ -7,7 +7,7 @@ import GcWidgetInspector from '../components/tools/GcWidgetInspector.vue'
 import TailwindInspectorTool from '../components/tools/TailwindInspectorTool.vue'
 import BreakpointTool from '../components/tools/BreakpointTool.vue'
 import SpacingTool from '../components/tools/SpacingTool.vue'
-import ColorPickerTool from '../components/tools/ColorPickerTool.vue'
+import ColourPickerTool from '../components/tools/ColourPickerTool.vue'
 import CssVarsTool from '../components/tools/CssVarsTool.vue'
 
 const TOOLS: ToolMeta[] = [
@@ -91,8 +91,8 @@ const TOOLS: ToolMeta[] = [
     component: SpacingTool
   },
   {
-    id: 'color-picker',
-    label: 'Color',
+    id: 'colour-picker',
+    label: 'Colour',
     description: 'Pick colours from any page, convert between formats, find nearest Tailwind class.',
     category: 'convert',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -101,7 +101,7 @@ const TOOLS: ToolMeta[] = [
       <circle cx="17.5" cy="17.5" r="2.5"/>
       <line x1="10" y1="8" x2="16" y2="15" opacity=".4"/>
     </svg>`,
-    component: ColorPickerTool
+    component: ColourPickerTool
   }
 ]
 

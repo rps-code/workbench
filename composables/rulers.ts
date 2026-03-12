@@ -8,8 +8,8 @@ interface RulerState {
   dragging: boolean
 }
 
-const LINE_COLOR = 'rgba(56,189,248,0.85)'
-const HANDLE_COLOR = 'rgba(14,30,64,0.95)'
+const LINE_COLOUR = 'rgba(56,189,248,0.85)'
+const HANDLE_COLOUR = 'rgba(14,30,64,0.95)'
 const HIT = 11  // total hit area in px
 const OFFSET = 5 // half of HIT, centers the 1px visual line
 
@@ -62,8 +62,8 @@ export class RulersController {
     el.dataset.rulerId = id
 
     // Gradient draws a 1px visual line centered in the HIT-px hit area
-    const hGradient = `linear-gradient(transparent ${OFFSET}px, ${LINE_COLOR} ${OFFSET}px, ${LINE_COLOR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
-    const vGradient = `linear-gradient(90deg, transparent ${OFFSET}px, ${LINE_COLOR} ${OFFSET}px, ${LINE_COLOR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
+    const hGradient = `linear-gradient(transparent ${OFFSET}px, ${LINE_COLOUR} ${OFFSET}px, ${LINE_COLOUR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
+    const vGradient = `linear-gradient(90deg, transparent ${OFFSET}px, ${LINE_COLOUR} ${OFFSET}px, ${LINE_COLOUR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
 
     Object.assign(el.style, {
       position: 'fixed',
@@ -83,7 +83,7 @@ export class RulersController {
       fontSize: '9px',
       fontWeight: '600',
       color: '#38bdf8',
-      background: HANDLE_COLOR,
+      background: HANDLE_COLOUR,
       border: '1px solid rgba(56,189,248,0.4)',
       borderRadius: '3px',
       padding: '1px 4px',
@@ -102,7 +102,7 @@ export class RulersController {
       fontSize: '10px',
       lineHeight: '1',
       color: '#94a3b8',
-      background: HANDLE_COLOR,
+      background: HANDLE_COLOUR,
       border: '1px solid rgba(56,189,248,0.3)',
       borderRadius: '3px',
       padding: '1px 4px',

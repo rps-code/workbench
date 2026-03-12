@@ -19,9 +19,6 @@
           {{ currentTool.category }}
         </span>
       </div>
-      <div class="flex-1 flex justify-end">
-        <p class="text-xs text-bp-muted text-right max-w-xs">{{ currentTool?.description ?? '' }}</p>
-      </div>
     </header>
 
     <div class="bp-sep" />

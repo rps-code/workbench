@@ -57,8 +57,8 @@
             v-if="v.isColor"
             class="var-row__swatch"
             :style="{ background: v.value }"
-            title="Click to edit color"
-            @click.stop="openColorPicker(v, $event)"
+            title="Click to edit colour"
+            @click.stop="openColourPicker(v, $event)"
           />
           <span
             v-else
@@ -80,12 +80,12 @@
       </template>
     </div>
 
-    <!-- Positioned color input — sized 1px so browser anchors the picker correctly -->
+    <!-- Positioned colour input — sized 1px so browser anchors the picker correctly -->
     <input
-      ref="colorInputEl"
+      ref="colourInputEl"
       type="color"
       style="position: fixed; width: 1px; height: 1px; padding: 0; border: none; opacity: 0;"
-      @input="onColorInput"
+      @input="onColourInput"
     />
   </div>
 </template>
@@ -104,14 +104,14 @@
   const search = ref('')
   const copiedVar = ref('')
   const editingVar = ref<CssVar | null>(null)
-  const colorInputEl = ref<HTMLInputElement>()
+  const colourInputEl = ref<HTMLInputElement>()
 
-  const COLOR_RE = /^(#[0-9a-f]{3,8}|rgb|hsl|oklch|lch|lab|color\()/i
+  const COLOUR_RE = /^(#[0-9a-f]{3,8}|rgb|hsl|oklch|lch|lab|color\()/i
   const SPACE_RE = /^\s*[\d.]+(\s[\d.]+){1,2}\s*$/
 
   function detectColor(v: string): boolean {
     const t = v.trim()
-    return COLOR_RE.test(t) || SPACE_RE.test(t)
+    return COLOUR_RE.test(t) || SPACE_RE.test(t)
   }
 
   function groupName(name: string): string {
@@ -119,9 +119,9 @@
     return parts[0] || 'other'
   }
 
-  function toHex(color: string): string {
+  function toHex(colour: string): string {
     const el = document.createElement('div')
-    el.style.cssText = `position:fixed;top:-9999px;background:${color}`
+    el.style.cssText = `position:fixed;top:-9999px;background:${colour}`
     document.body.appendChild(el)
     const bg = getComputedStyle(el).backgroundColor
     document.body.removeChild(el)
@@ -131,10 +131,10 @@
     return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('')
   }
 
-  function openColorPicker(v: CssVar, e: MouseEvent) {
+  function openColourPicker(v: CssVar, e: MouseEvent) {
     editingVar.value = v
-    if (!colorInputEl.value) return
-    const input = colorInputEl.value
+    if (!colourInputEl.value) return
+    const input = colourInputEl.value
     // Anchor the input to the swatch element's position so the OS picker opens nearby
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     input.style.left = rect.left + 'px'
@@ -143,7 +143,7 @@
     requestAnimationFrame(() => input.click())
   }
 
-  function onColorInput(e: Event) {
+  function onColourInput(e: Event) {
     const hex = (e.target as HTMLInputElement).value
     const v = editingVar.value
     if (!v) return
