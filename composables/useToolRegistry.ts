@@ -107,11 +107,9 @@ const TOOLS: ToolMeta[] = [
 
 const activeTool = ref<string>(TOOLS[0]?.id ?? '')
 
-/** Set of tool IDs currently active/running on the page */
 const runningTools = reactive(new Set<string>())
 
 export function useToolRegistry() {
-
   const currentTool = computed(() => TOOLS.find(t => t.id === activeTool.value) ?? null)
 
   const byCategory = computed(() => {
@@ -130,7 +128,6 @@ export function useToolRegistry() {
     }
   }
 
-  /** Called by tool components to register or clear their running state */
   function setToolRunning(id: string, running: boolean) {
     if (running) runningTools.add(id)
     else runningTools.delete(id)
