@@ -8,6 +8,11 @@ interface RulerState {
   dragging: boolean
 }
 
+const LINE_COLOR = 'rgba(56,189,248,0.85)'
+const HANDLE_COLOR = 'rgba(14,30,64,0.95)'
+const HIT = 11  // total hit area in px
+const OFFSET = 5 // half of HIT, centers the 1px visual line
+
 export class RulersController {
   private rulers: Map<string, RulerState> = new Map()
   private container: HTMLElement | null = null
@@ -56,8 +61,9 @@ export class RulersController {
     const el = document.createElement('div')
     el.dataset.rulerId = id
 
-    const LINE_COLOR = 'rgba(56,189,248,0.85)'
-    const HANDLE_COLOR = 'rgba(14,30,64,0.95)'
+    // Gradient draws a 1px visual line centered in the HIT-px hit area
+    const hGradient = `linear-gradient(transparent ${OFFSET}px, ${LINE_COLOR} ${OFFSET}px, ${LINE_COLOR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
+    const vGradient = `linear-gradient(90deg, transparent ${OFFSET}px, ${LINE_COLOR} ${OFFSET}px, ${LINE_COLOR} ${OFFSET + 1}px, transparent ${OFFSET + 1}px)`
 
     Object.assign(el.style, {
       position: 'fixed',
@@ -66,25 +72,10 @@ export class RulersController {
       zIndex: '2147483647',
       userSelect: 'none',
       ...(isH
-        ? {
-            left: '0',
-            width: '100%',
-            height: '1px',
-            background: LINE_COLOR,
-            top: `${position}px`,
-            boxShadow: `0 0 4px rgba(56,189,248,0.4)`
-          }
-        : {
-            top: '0',
-            height: '100%',
-            width: '1px',
-            background: LINE_COLOR,
-            left: `${position}px`,
-            boxShadow: `0 0 4px rgba(56,189,248,0.4)`
-          })
+        ? { left: '0', width: '100%', height: `${HIT}px`, background: hGradient, top: `${position - OFFSET}px` }
+        : { top: '0', height: '100%', width: `${HIT}px`, background: vGradient, left: `${position - OFFSET}px` })
     })
 
-    // Label badge
     const label = document.createElement('span')
     Object.assign(label.style, {
       position: 'absolute',
@@ -99,12 +90,11 @@ export class RulersController {
       whiteSpace: 'nowrap',
       lineHeight: '1.4',
       pointerEvents: 'none',
-      ...(isH ? { left: '4px', top: '-12px' } : { top: '4px', left: '4px' })
+      ...(isH ? { left: '4px', top: '-12px' } : { top: '4px', left: `${HIT + 4}px` })
     })
-    label.textContent = isH ? `${Math.round(position)}px` : `${Math.round(position)}px`
+    label.textContent = `${Math.round(position)}px`
     el.appendChild(label)
 
-    // Delete handle (×)
     const del = document.createElement('button')
     Object.assign(del.style, {
       position: 'absolute',
@@ -118,7 +108,7 @@ export class RulersController {
       padding: '1px 4px',
       cursor: 'pointer',
       pointerEvents: 'auto',
-      ...(isH ? { right: '4px', top: '-12px' } : { bottom: '4px', left: '4px' })
+      ...(isH ? { right: '4px', top: '-12px' } : { bottom: '4px', left: `${HIT + 4}px` })
     })
     del.textContent = '×'
     del.title = 'Remove ruler'
@@ -128,7 +118,6 @@ export class RulersController {
     })
     el.appendChild(del)
 
-    // Drag logic
     const state: RulerState = { id, axis, position, el, dragging: false }
     this.rulers.set(id, state)
 
@@ -141,7 +130,7 @@ export class RulersController {
         if (!state.dragging) return
         const pos = isH ? ev.clientY : ev.clientX
         state.position = pos
-        el.style[isH ? 'top' : 'left'] = `${pos}px`
+        el.style[isH ? 'top' : 'left'] = `${pos - OFFSET}px`
         label.textContent = `${Math.round(pos)}px`
       }
 

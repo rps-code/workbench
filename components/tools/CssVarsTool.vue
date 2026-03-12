@@ -57,6 +57,8 @@
             v-if="v.isColor"
             class="var-row__swatch"
             :style="{ background: v.value }"
+            title="Click to edit color"
+            @click.stop="openColorPicker(v, $event)"
           />
           <span
             v-else
@@ -64,7 +66,11 @@
             >—</span
           >
           <span class="var-row__name">{{ v.name }}</span>
-          <span class="var-row__value">{{ v.value }}</span>
+          <span
+            class="var-row__value"
+            :class="{ 'var-row__value--edited': editingVar?.name === v.name }"
+            >{{ v.value }}</span
+          >
           <span
             v-if="copiedVar === v.name"
             class="var-row__copied"
@@ -73,12 +79,19 @@
         </div>
       </template>
     </div>
+
+    <!-- Positioned color input — sized 1px so browser anchors the picker correctly -->
+    <input
+      ref="colorInputEl"
+      type="color"
+      style="position: fixed; width: 1px; height: 1px; padding: 0; border: none; opacity: 0;"
+      @input="onColorInput"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue'
-
+  import { ref, computed, onMounted } from 'vue'
   interface CssVar {
     name: string
     value: string
@@ -90,6 +103,8 @@
   const loading = ref(false)
   const search = ref('')
   const copiedVar = ref('')
+  const editingVar = ref<CssVar | null>(null)
+  const colorInputEl = ref<HTMLInputElement>()
 
   const COLOR_RE = /^(#[0-9a-f]{3,8}|rgb|hsl|oklch|lch|lab|color\()/i
   const SPACE_RE = /^\s*[\d.]+(\s[\d.]+){1,2}\s*$/
@@ -100,9 +115,44 @@
   }
 
   function groupName(name: string): string {
-    // e.g. --color-bp-accent → color, --font-sans → font, --tw-ring → tw
     const parts = name.replace('--', '').split('-')
     return parts[0] || 'other'
+  }
+
+  function toHex(color: string): string {
+    const el = document.createElement('div')
+    el.style.cssText = `position:fixed;top:-9999px;background:${color}`
+    document.body.appendChild(el)
+    const bg = getComputedStyle(el).backgroundColor
+    document.body.removeChild(el)
+    const m = bg.match(/\d+/g)
+    if (!m || m.length < 3) return '#000000'
+    const [r, g, b] = m.map(Number)
+    return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('')
+  }
+
+  function openColorPicker(v: CssVar, e: MouseEvent) {
+    editingVar.value = v
+    if (!colorInputEl.value) return
+    const input = colorInputEl.value
+    // Anchor the input to the swatch element's position so the OS picker opens nearby
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    input.style.left = rect.left + 'px'
+    input.style.top = rect.bottom + 'px'
+    input.value = toHex(v.value)
+    requestAnimationFrame(() => input.click())
+  }
+
+  function onColorInput(e: Event) {
+    const hex = (e.target as HTMLInputElement).value
+    const v = editingVar.value
+    if (!v) return
+    chrome.devtools.inspectedWindow.eval(
+      `document.documentElement.style.setProperty('${v.name}', '${hex}')`,
+      () => {}
+    )
+    const local = vars.value.find(item => item.name === v.name)
+    if (local) local.value = hex
   }
 
   async function scan() {
@@ -125,7 +175,6 @@
             }
           } catch(e) {}
         }
-        // Also from :root computed
         const computed = window.getComputedStyle(document.documentElement)
         for (const prop of computed) {
           if (prop.startsWith('--')) {
@@ -153,6 +202,8 @@
       } catch {}
     })
   }
+
+  onMounted(() => scan())
 
   const filteredVars = computed(() => {
     const q = search.value.toLowerCase()
@@ -185,7 +236,6 @@
     height: 100%;
   }
 
-  /* Controls */
   .controls {
     display: flex;
     align-items: center;
@@ -215,7 +265,6 @@
     white-space: nowrap;
   }
 
-  /* Empty */
   .empty {
     padding: 20px;
     text-align: center;
@@ -230,13 +279,11 @@
     color: var(--color-bp-text);
   }
 
-  /* List */
   .vars-list {
     flex: 1;
     overflow-y: auto;
     border: 1px solid var(--color-bp-border);
     border-radius: var(--radius-panel);
-    overflow: hidden;
   }
 
   .group-header {
@@ -262,7 +309,7 @@
     font-family: var(--font-mono);
     background: var(--color-bp-surface);
     border-bottom: 1px solid rgba(30, 58, 95, 0.4);
-    cursor: pointer;
+    cursor: default;
     transition: background 0.1s;
     min-height: 28px;
   }
@@ -277,6 +324,13 @@
     border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .var-row__swatch:hover {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5);
   }
 
   .var-row__icon {
@@ -302,13 +356,16 @@
     text-align: right;
   }
 
+  .var-row__value--edited {
+    color: #34d399;
+  }
+
   .var-row__copied {
     color: #34d399;
     font-size: 11px;
     font-weight: 600;
   }
 
-  /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;

@@ -74,8 +74,8 @@ export class GcInspectorController {
         'position:fixed',
         'box-sizing:border-box',
         'pointer-events:auto',
-        `border:2px solid ${color}99`,
-        `background:${color}0d`,
+        `border:1.5px solid ${color}44`,
+        `background:${color}08`,
         'border-radius:4px',
         'z-index:2147483640',
         'overflow:hidden',
@@ -84,18 +84,19 @@ export class GcInspectorController {
         'transition:border-color 0.12s,background 0.12s'
       ].join(';')
 
-      // Header bar: name left, dimensions right
+      // Header bar: dark navy base, color accent as left border stripe
       const header = document.createElement('div')
       header.style.cssText = [
         'display:flex',
         'align-items:center',
         'justify-content:space-between',
         'gap:8px',
-        'padding:0 8px',
+        'padding:0 8px 0 10px',
         'height:22px',
         'min-height:22px',
-        `background:${color}85`,
-        `border-bottom:1px solid ${color}55`,
+        'background:rgba(7,13,26,0.88)',
+        `border-left:3px solid ${color}`,
+        'border-bottom:1px solid rgba(255,255,255,0.06)',
         'pointer-events:none',
         'flex-shrink:0'
       ].join(';')
@@ -103,11 +104,11 @@ export class GcInspectorController {
       const nameEl = document.createElement('span')
       nameEl.textContent = wt
       nameEl.style.cssText = [
-        `color:${color}`,
+        'color:#e2e8f0',
         'font-family:ui-monospace,monospace',
         'font-size:10px',
-        'font-weight:700',
-        'letter-spacing:0.05em',
+        'font-weight:600',
+        'letter-spacing:0.04em',
         'white-space:nowrap',
         'overflow:hidden',
         'text-overflow:ellipsis'
@@ -115,7 +116,7 @@ export class GcInspectorController {
 
       const dimEl = document.createElement('span')
       dimEl.style.cssText = [
-        'color:rgba(148,163,184,0.6)',
+        'color:#475569',
         'font-family:ui-monospace,monospace',
         'font-size:9px',
         'white-space:nowrap',
@@ -135,7 +136,7 @@ export class GcInspectorController {
         'top:50%',
         'left:50%',
         'transform:translate(-50%,-50%) translateY(11px)',
-        `color:${color}22`,
+        `color:${color}18`,
         'font-family:ui-monospace,monospace',
         'font-size:13px',
         'font-weight:900',
@@ -147,8 +148,8 @@ export class GcInspectorController {
       overlay.appendChild(watermark)
 
       overlay.addEventListener('mouseenter', () => {
-        overlay.style.borderColor = color + 'cc'
-        overlay.style.background = color + '1a'
+        overlay.style.borderColor = color + '88'
+        overlay.style.background = color + '12'
         if (this.tooltip) {
           this.tooltip.innerHTML = this.buildTooltip(el, color)
           this.tooltip.style.display = 'block'
@@ -165,8 +166,8 @@ export class GcInspectorController {
         this.tooltip.style.top = Math.max(4, y) + 'px'
       })
       overlay.addEventListener('mouseleave', () => {
-        overlay.style.borderColor = color + '99'
-        overlay.style.background = color + '0d'
+        overlay.style.borderColor = color + '44'
+        overlay.style.background = color + '08'
         if (this.tooltip) this.tooltip.style.display = 'none'
       })
 
