@@ -7,7 +7,7 @@
       >
         <span
           class="bp-badge__name"
-          :style="{ colour: current.colour }"
+          :style="{ color: current.colour }"
           >{{ current.name }}</span
         >
         <span class="bp-badge__px">{{ viewport.w }} × {{ viewport.h }}px</span>
